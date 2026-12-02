@@ -18,4 +18,5 @@
 !include UnitTestFrameworkPkg/UnitTestFrameworkPkgHost.dsc.inc
 
 [Components]
+  UefiTestingPkg/AuditTests/SecureBootCryptoAudit/Host/CryptoAuditGoogleTest.inf
   UefiTestingPkg/AuditTests/SecureBootCryptoAudit/Host/EcitTableTest.inf

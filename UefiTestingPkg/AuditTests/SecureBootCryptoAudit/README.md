@@ -563,9 +563,9 @@ fixture contains 150 artifacts and 109 authenticated-variable updates.
 
 ## Independently verify the public fixture
 
-### Test ECIT structural validation
+### Test ECIT validation, claims, and evidence
 
-From the `mu_plus` root, build and run the native C validator tests
+From the `mu_plus` root, build and run the native host tests
 with the existing host unit-test framework:
 
 ```bash
@@ -586,6 +586,14 @@ below, at, and above the one-MiB limit. AddressSanitizer is enabled by the
 standard host-test configuration. Repeated opaque features (and the existing
 revocation-feature policy) retain their previous behavior; this is not a
 blanket prohibition on repeated feature GUIDs or a payload-semantic validator.
+
+`Host/CryptoAuditGoogleTest.cpp` additionally compiles the production claim
+registry, capability-path selection, and evidence emitter. GoogleTests check
+exact bounded OID/GUID matching, feature-scoped signature/digest profiles,
+observation precedence, capability gates and probe-all ordering, profile
+coverage accounting, malformed profile-entry bounds, and structured evidence
+record contents and chunking. Only the unit-test log sink is replaced; no
+firmware services or Secure Boot variable updates run in these tests.
 
 The firmware wrapper logs validation failures and only populates claims after
 successful validation. A configuration-table pointer supplies its declared
