@@ -18,5 +18,8 @@
 !include UnitTestFrameworkPkg/UnitTestFrameworkPkgHost.dsc.inc
 
 [Components]
-  UefiTestingPkg/AuditTests/SecureBootCryptoAudit/Host/CryptoAuditGoogleTest.inf
+  UefiTestingPkg/AuditTests/SecureBootCryptoAudit/Host/CryptoAuditGoogleTest.inf {
+    <LibraryClasses>
+      UefiRuntimeServicesTableLib|MdePkg/Test/Mock/Library/GoogleTest/MockUefiRuntimeServicesTableLib/MockUefiRuntimeServicesTableLib.inf
+  }
   UefiTestingPkg/AuditTests/SecureBootCryptoAudit/Host/EcitTableTest.inf

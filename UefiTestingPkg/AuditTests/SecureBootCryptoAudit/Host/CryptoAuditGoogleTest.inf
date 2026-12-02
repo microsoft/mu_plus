@@ -1,5 +1,5 @@
 ## @file
-# Host GoogleTests for ECIT claims, capability gates, and evidence.
+# Host GoogleTests for ECIT claims, capability gates, evidence, and scenarios.
 #
 # Copyright (c) Microsoft Corporation.
 # SPDX-License-Identifier: BSD-2-Clause-Patent
@@ -14,6 +14,7 @@
 
 [Sources]
   CryptoAuditGoogleTest.cpp
+  ../UEFI/AuditScenario.c
   ../UEFI/CapabilityPath.c
   ../UEFI/EcitClaimRegistry.c
   ../UEFI/EcitEvidence.c
@@ -29,9 +30,12 @@
   BaseMemoryLib
   DebugLib
   GoogleTestLib
+  MemoryAllocationLib
   PrintLib
+  UefiRuntimeServicesTableLib
 
 [Guids]
+  gEfiImageSecurityDatabaseGuid
   gEfiEcitFeatureSbDatabaseUpdateAuthorizationGuid
   gEfiEcitFeatureSbDatabaseUpdateVerificationGuid
   gEfiEcitFeatureSbImageAuthorizationGuid

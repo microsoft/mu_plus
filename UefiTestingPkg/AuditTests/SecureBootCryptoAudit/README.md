@@ -588,12 +588,16 @@ revocation-feature policy) retain their previous behavior; this is not a
 blanket prohibition on repeated feature GUIDs or a payload-semantic validator.
 
 `Host/CryptoAuditGoogleTest.cpp` additionally compiles the production claim
-registry, capability-path selection, and evidence emitter. GoogleTests check
+registry, capability-path selection, evidence emitter, and authenticated-variable
+scenario executor. GoogleTests check
 exact bounded OID/GUID matching, feature-scoped signature/digest profiles,
 observation precedence, capability gates and probe-all ordering, profile
 coverage accounting, malformed profile-entry bounds, and structured evidence
-record contents and chunking. Only the unit-test log sink is replaced; no
-firmware services or Secure Boot variable updates run in these tests.
+record contents and chunking. Scenario tests cover precondition failures without
+writes, successful creation/update/deletion, atomic rejection of existing and
+absent variables, unexpected status or state changes, read failures, and covered
+claim observations. Variable reads, runtime services, and the unit-test log sink
+are mocked; no firmware state is accessed or changed.
 
 The firmware wrapper logs validation failures and only populates claims after
 successful validation. A configuration-table pointer supplies its declared
