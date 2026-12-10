@@ -62,11 +62,15 @@ DEVICE_STATE  mSupportedNotifications[] = {
   (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_2,           // Indigo
   (DEVICE_STATE)DEVICE_STATE_MANUFACTURING_MODE,        // Violet
   (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_3,           // Brown
+  (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_8,           // Red Check
   (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_4,           // Orange Check
   (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_5,           // Yellow Check
+  (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_9,           // Green Check
+  (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_10,          // Blue Check
   (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_6,           // Indigo Check
   (DEVICE_STATE)DEVICE_STATE_PLATFORM_MODE_7,           // Brown Check
   (DEVICE_STATE)DEVICE_STATE_UNIT_TEST_MODE,            // Hazard Stripes
+  (DEVICE_STATE)DEVICE_STATE_UNDEFINED,                 // White
 
   (DEVICE_STATE)DEVICE_STATE_MAX  // this needs to be the last one
 };
@@ -114,6 +118,22 @@ PrintValues (
 
   if (Notifications & DEVICE_STATE_PLATFORM_MODE_7) {
     DEBUG ((DEBUG_INFO, "\tDEVICE_STATE_PLATFORM_MODE_7\n"));
+  }
+
+  if (Notifications & DEVICE_STATE_PLATFORM_MODE_8) {
+    DEBUG ((DEBUG_INFO, "\tDEVICE_STATE_PLATFORM_MODE_8\n"));
+  }
+
+  if (Notifications & DEVICE_STATE_PLATFORM_MODE_9) {
+    DEBUG ((DEBUG_INFO, "\tDEVICE_STATE_PLATFORM_MODE_9\n"));
+  }
+
+  if (Notifications & DEVICE_STATE_PLATFORM_MODE_10) {
+    DEBUG ((DEBUG_INFO, "\tDEVICE_STATE_PLATFORM_MODE_10\n"));
+  }
+
+  if (Notifications & DEVICE_STATE_UNDEFINED) {
+    DEBUG ((DEBUG_INFO, "\tDEVICE_STATE_UNDEFINED\n"));
   }
 
   if (Notifications & DEVICE_STATE_DEVELOPMENT_BUILD_ENABLED) {
@@ -196,8 +216,8 @@ DisplayDeviceState (
   DEVICE_STATE  Notifications          = 0;
   DEVICE_STATE  *SupportedNotification = mSupportedNotifications;
   POINT         ul;
-  INT32         SingleBannerHeight = ((HeightInPixels * HEIGHT_OF_SINGLE_BANNER) / 100);
-  INT32         CheckboardHeight   = (SingleBannerHeight + 3) / 4; // Avoid fifth row
+  INT32         CheckboardHeight   = (HeightInPixels * HEIGHT_OF_SINGLE_BANNER) / 400;
+  INT32         SingleBannerHeight = CheckboardHeight * 4; // Four equal rows of checks per banner
 
   Notifications = GetDeviceState ();
   PrintValues (Notifications);
@@ -252,6 +272,21 @@ DisplayDeviceState (
         si.FillTypeInfo.CheckerboardFill.Color1          = COLOR_BROWN;
         si.FillTypeInfo.CheckerboardFill.Color2          = COLOR_BLACK;
         si.FillTypeInfo.CheckerboardFill.CheckboardWidth = CheckboardHeight;
+      } else if (*SupportedNotification & DEVICE_STATE_PLATFORM_MODE_8) {
+        si.FillType                                      = FILL_CHECKERBOARD;
+        si.FillTypeInfo.CheckerboardFill.Color1          = COLOR_RED;
+        si.FillTypeInfo.CheckerboardFill.Color2          = COLOR_BLACK;
+        si.FillTypeInfo.CheckerboardFill.CheckboardWidth = CheckboardHeight;
+      } else if (*SupportedNotification & DEVICE_STATE_PLATFORM_MODE_9) {
+        si.FillType                                      = FILL_CHECKERBOARD;
+        si.FillTypeInfo.CheckerboardFill.Color1          = COLOR_GREEN;
+        si.FillTypeInfo.CheckerboardFill.Color2          = COLOR_BLACK;
+        si.FillTypeInfo.CheckerboardFill.CheckboardWidth = CheckboardHeight;
+      } else if (*SupportedNotification & DEVICE_STATE_PLATFORM_MODE_10) {
+        si.FillType                                      = FILL_CHECKERBOARD;
+        si.FillTypeInfo.CheckerboardFill.Color1          = COLOR_BLUE;
+        si.FillTypeInfo.CheckerboardFill.Color2          = COLOR_BLACK;
+        si.FillTypeInfo.CheckerboardFill.CheckboardWidth = CheckboardHeight;
       } else if (*SupportedNotification & DEVICE_STATE_DEVELOPMENT_BUILD_ENABLED) {
         si.FillType                         = FILL_SOLID;
         si.FillTypeInfo.SolidFill.FillColor = COLOR_GREEN;
@@ -266,6 +301,9 @@ DisplayDeviceState (
         si.FillTypeInfo.StripeFill.Color1     = COLOR_DARK_GREY;
         si.FillTypeInfo.StripeFill.Color2     = COLOR_YELLOW;
         si.FillTypeInfo.StripeFill.StripeSize = FORWARD_STRIPE_WIDTH;
+      } else if (*SupportedNotification & DEVICE_STATE_UNDEFINED) {
+        si.FillType                         = FILL_SOLID;
+        si.FillTypeInfo.SolidFill.FillColor = COLOR_WHITE;
       } else {
         //
         // Catch any supported notification that doesn't have draw routine.
