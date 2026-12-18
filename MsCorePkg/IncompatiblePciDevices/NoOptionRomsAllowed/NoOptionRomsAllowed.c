@@ -13,6 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <Uefi.h>
 
 #include <IndustryStandard/Acpi10.h>
+#include <IndustryStandard/Pci22.h>
 
 #include <Protocol/IncompatiblePciDeviceSupport.h>
 
@@ -41,24 +42,34 @@ typedef struct {
 } NO_ROMS_CONFIGURATION;
 
 //
-//  Configuration to ignore the option ROM for a device.
+//  This configuration uses a QWORD Address Space Descriptor because the
+//  Incompatible PCI Device Support Protocol describes special PCI resource
+//  requirements with ACPI resource descriptors. It is set up to make PciBusDxe
+//  ignore the device's option ROM BAR while still allowing PciPlatformProtocol
+//  to provide an option ROM image. Per the PI-defined encoding,
+//  AddrTranslationOffset == PCI_MAX_BAR identifies the option ROM BAR.
+//
+//  SpecificFlag is a UINT8 type-specific flag, not an enum. When
+//  AddrTranslationOffset == PCI_MAX_BAR, SpecificFlag == 0 tells PciBusDxe to
+//  skip probing the option ROM BAR; other SpecificFlag values are ignored.
 //
 static NO_ROMS_CONFIGURATION  mNoRomsConfiguration = {
   // EFI_ACPI_QWORD_ADDRESS_SPACE_DESCRIPTOR
   {
     //   ACPI_LARGE_RESOURCE_HEADER
     {
-      { ACPI_QWORD_ADDRESS_SPACE_DESCRIPTOR }, sizeof (EFI_ACPI_QWORD_ADDRESS_SPACE_DESCRIPTOR)
+      { ACPI_QWORD_ADDRESS_SPACE_DESCRIPTOR },
+      sizeof (EFI_ACPI_QWORD_ADDRESS_SPACE_DESCRIPTOR) - sizeof (ACPI_LARGE_RESOURCE_HEADER)
     },
     //   rest of EFI_ACPI_QWORD_ADDRESS_SPACE_DESCRIPTOR
-    INCOMPATIBLE_ACPI_ADDRESS_SPACE_TYPE_ROM,     // ResType;
-    0,                                            // GenFlag;
-    0,                                            // SpecificFlag;
-    0,                                            // AddrSpaceGranularity;
-    0,                                            // AddrRangeMin;
-    0,                                            // AddrRangeMax;
-    0,                                            // AddrTranslationOffset;
-    0                                             // AddrLen;
+    ACPI_ADDRESS_SPACE_TYPE_MEM,                  // ResType
+    0,                                            // GenFlag
+    0,                                            // SpecificFlag
+    0,                                            // AddrSpaceGranularity
+    0,                                            // AddrRangeMin
+    0,                                            // AddrRangeMax
+    PCI_MAX_BAR,                                  // AddrTranslationOffset (option ROM BAR)
+    0                                             // AddrLen
   },
   // ACPI_END_TAG
   { ACPI_END_TAG_DESCRIPTOR, 0          }
