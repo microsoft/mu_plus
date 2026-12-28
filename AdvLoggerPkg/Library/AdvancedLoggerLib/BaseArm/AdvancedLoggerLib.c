@@ -18,7 +18,6 @@
 
 STATIC ADVANCED_LOGGER_INFO  *mLoggerInfo = NULL;
 STATIC UINT32                mBufferSize  = 0;
-STATIC EFI_PHYSICAL_ADDRESS  mMaxAddress  = 0;
 STATIC BOOLEAN               mInitialized = FALSE;
 
 /**
@@ -53,7 +52,11 @@ ValidateInfoBlock (
     return FALSE;
   }
 
-  if ((PA_FROM_PTR (LOG_CURRENT_FROM_ALI (mLoggerInfo)) > mMaxAddress) ||
+  if (TOTAL_LOG_SIZE_WITH_ALI (mLoggerInfo) > EFI_PAGES_TO_SIZE ((UINT64)FixedPcdGet32 (PcdAdvancedLoggerPages))) {
+    return FALSE;
+  }
+
+  if ((LOG_CURRENT_PA_FROM_ALI (mLoggerInfo) > LOG_MAX_ADDRESS (mLoggerInfo)) ||
       (mLoggerInfo->LogCurrentOffset < mLoggerInfo->LogBufferOffset))
   {
     return FALSE;
@@ -103,9 +106,6 @@ AdvancedLoggerGetLoggerInfo (
     if (mLoggerInfo == NULL) {
       return NULL;
     }
-
-    mMaxAddress = LOG_MAX_ADDRESS (mLoggerInfo);
-    mBufferSize = mLoggerInfo->LogBufferSize;
   }
 
   if (((mLoggerInfo) != NULL) && !ValidateInfoBlock ()) {

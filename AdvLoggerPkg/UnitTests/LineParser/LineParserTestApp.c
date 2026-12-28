@@ -210,7 +210,7 @@ InternalTestLoggerWrite (
 
   LoggerInfo    = mLoggerInfo;
   EntrySize     = MESSAGE_ENTRY_SIZE (NumberOfBytes);
-  CurrentBuffer = PA_FROM_PTR (LOG_CURRENT_FROM_ALI (LoggerInfo));
+  CurrentBuffer = LOG_CURRENT_PA_FROM_ALI (LoggerInfo);
 
   UT_ASSERT_TRUE (
     (LoggerInfo->LogBufferSize -
@@ -221,7 +221,7 @@ InternalTestLoggerWrite (
   Entry                        = (ADVANCED_LOGGER_MESSAGE_ENTRY *)PTR_FROM_PA (CurrentBuffer);
   if ((Entry != (ADVANCED_LOGGER_MESSAGE_ENTRY *)ALIGN_POINTER (Entry, 8)) ||                       // Insure pointer is on boundary
       (Entry <  (ADVANCED_LOGGER_MESSAGE_ENTRY *)PTR_FROM_PA (LOG_BUFFER_FROM_ALI (LoggerInfo))) || // and within the log region
-      (Entry >  (ADVANCED_LOGGER_MESSAGE_ENTRY *)PTR_FROM_PA ((UINT8 *)LoggerInfo + TOTAL_LOG_SIZE_WITH_ALI (LoggerInfo))))
+      (Entry >  (ADVANCED_LOGGER_MESSAGE_ENTRY *)PTR_FROM_PA (LOG_MAX_ADDRESS (LoggerInfo))))
   {
     UT_ASSERT_TRUE (FALSE);
   }
@@ -257,7 +257,7 @@ InternalTestLoggerWriteV2 (
 
   LoggerInfo    = mLoggerInfo;
   EntrySize     = MESSAGE_ENTRY_SIZE_V2 (OFFSET_OF (ADVANCED_LOGGER_MESSAGE_ENTRY_V2, MessageText), NumberOfBytes);
-  CurrentBuffer = PA_FROM_PTR (LOG_CURRENT_FROM_ALI (LoggerInfo));
+  CurrentBuffer = LOG_CURRENT_PA_FROM_ALI (LoggerInfo);
 
   UT_ASSERT_TRUE (
     (LoggerInfo->LogBufferSize -
@@ -268,7 +268,7 @@ InternalTestLoggerWriteV2 (
   Entry                        = (ADVANCED_LOGGER_MESSAGE_ENTRY_V2 *)PTR_FROM_PA (CurrentBuffer);
   if ((Entry != (ADVANCED_LOGGER_MESSAGE_ENTRY_V2 *)ALIGN_POINTER (Entry, 8)) ||                       // Insure pointer is on boundary
       (Entry <  (ADVANCED_LOGGER_MESSAGE_ENTRY_V2 *)PTR_FROM_PA (LOG_BUFFER_FROM_ALI (LoggerInfo))) || // and within the log region
-      (Entry >  (ADVANCED_LOGGER_MESSAGE_ENTRY_V2 *)PTR_FROM_PA ((UINT8 *)LoggerInfo + TOTAL_LOG_SIZE_WITH_ALI (LoggerInfo))))
+      (Entry >  (ADVANCED_LOGGER_MESSAGE_ENTRY_V2 *)PTR_FROM_PA (LOG_MAX_ADDRESS (LoggerInfo))))
   {
     UT_ASSERT_TRUE (FALSE);
   }

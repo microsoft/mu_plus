@@ -203,6 +203,10 @@ The following changes should be in the family .dsc where the processor specific 
 In this configuration, the MM code needs to initialize the common buffer that was allocated from
 the BL31 (secure partition loader) in order to provide log messages prior to UEFI starting.
 
+`PcdAdvancedLoggerBase` and `PcdAdvancedLoggerPages` must describe the entire shared allocation,
+including the log header. The MM logger skips in-memory logging if the shared header's log offsets
+or size are outside this allocation.
+
 ```inf
 [LibraryClasses.common]
   DebugLib|AdvLoggerPkg/Library/BaseDebugLibAdvancedLogger/BaseDebugLibAdvancedLogger.inf

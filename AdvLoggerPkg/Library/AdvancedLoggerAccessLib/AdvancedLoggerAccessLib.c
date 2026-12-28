@@ -303,7 +303,7 @@ AdvancedLoggerAccessLibGetNextMessageBlock (
     return EFI_INVALID_PARAMETER;
   }
 
-  if (LogEntry >= (ADVANCED_LOGGER_MESSAGE_ENTRY *)LOG_CURRENT_FROM_ALI (mLoggerInfo)) {
+  if (PA_FROM_PTR (LogEntry) >= LOG_CURRENT_PA_FROM_ALI (mLoggerInfo)) {
     return EFI_END_OF_FILE;
   }
 

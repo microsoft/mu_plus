@@ -41,7 +41,7 @@ InitializeLoggerHeaderIfNeeded (
   IN ADVANCED_LOGGER_INFO  *LoggerInfo
   )
 {
-  UINTN  LogBufferSize;
+  UINT64  LogBufferSize;
 
   if (LoggerInfo == NULL) {
     return;
@@ -51,25 +51,27 @@ InitializeLoggerHeaderIfNeeded (
     return;
   }
 
-  LogBufferSize = EFI_PAGES_TO_SIZE (FixedPcdGet32 (PcdAdvancedLoggerPages));
+  LogBufferSize = EFI_PAGES_TO_SIZE ((UINT64)FixedPcdGet32 (PcdAdvancedLoggerPages));
 
   //
-  // Buffer must be large enough to hold the header plus some payload
+  // Buffer must be large enough to hold the header plus some payload, and its
+  // offsets must be representable in the header.
   //
-  if (LogBufferSize <= sizeof (ADVANCED_LOGGER_INFO)) {
+  if ((LogBufferSize <= EXPECTED_LOG_BUFFER_OFFSET (LoggerInfo)) || (LogBufferSize > MAX_UINT32)) {
     return;
   }
 
   ZeroMem ((VOID *)LoggerInfo, sizeof (ADVANCED_LOGGER_INFO));
-  LoggerInfo->Signature        = ADVANCED_LOGGER_SIGNATURE;
   LoggerInfo->Version          = ADVANCED_LOGGER_INFO_VER;
-  LoggerInfo->LogBufferSize    = (UINT32)(LogBufferSize - sizeof (ADVANCED_LOGGER_INFO));
+  LoggerInfo->LogBufferSize    = (UINT32)(LogBufferSize - EXPECTED_LOG_BUFFER_OFFSET (LoggerInfo));
   LoggerInfo->LogBufferOffset  = EXPECTED_LOG_BUFFER_OFFSET (LoggerInfo);
   LoggerInfo->LogCurrentOffset = LoggerInfo->LogBufferOffset;
   LoggerInfo->HwPrintLevel     = FixedPcdGet32 (PcdAdvancedLoggerHdwPortDebugPrintErrorLevel);
   AdvancedLoggerHdwPortInitialize ();
   LoggerInfo->HdwPortInitialized = TRUE;
   LoggerInfo->InPermanentRAM     = TRUE;
+  // The signature marks the header valid, so write it only after every other field.
+  LoggerInfo->Signature = ADVANCED_LOGGER_SIGNATURE;
 }
 
 /**
@@ -124,7 +126,7 @@ AdvancedLoggerGetLoggerInfo (
   // to by untrusted code.  Here, we check that the offsets are within the
   // allocated LoggerInfo space, and that LogBufferSize, which is used in
   // multiple places to see if a new message will fit into the log buffer, is
-  // valid.
+  // valid. All address arithmetic is done in 64 bits so it cannot wrap.
   //
 
   if (LoggerInfo->Signature != ADVANCED_LOGGER_SIGNATURE) {
@@ -136,16 +138,16 @@ AdvancedLoggerGetLoggerInfo (
     return NULL;
   }
 
-  // Make sure the size of the buffer does not overrun it's fixed size.
+  // Make sure the size of the buffer does not overrun its fixed size.
   MaxAddress = LOG_MAX_ADDRESS (LoggerInfo);
   if ((MaxAddress - PA_FROM_PTR (LoggerInfo)) >
-      (FixedPcdGet32 (PcdAdvancedLoggerPages) * EFI_PAGE_SIZE))
+      EFI_PAGES_TO_SIZE ((UINT64)FixedPcdGet32 (PcdAdvancedLoggerPages)))
   {
     return NULL;
   }
 
   // Ensure the current pointer does not overrun.
-  if ((*LOG_CURRENT_FROM_ALI (LoggerInfo) > MaxAddress) ||
+  if ((LOG_CURRENT_PA_FROM_ALI (LoggerInfo) > MaxAddress) ||
       (LoggerInfo->LogCurrentOffset < LoggerInfo->LogBufferOffset))
   {
     return NULL;
