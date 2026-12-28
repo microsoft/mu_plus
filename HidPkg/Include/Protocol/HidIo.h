@@ -47,12 +47,15 @@ EFI_STATUS
 /**
   Retrieves a single report from the device.
 
+  The report buffer contains only report data, excluding the Report ID and
+  transport-specific framing. The provider removes any such framing required
+  by the transport.
+
   @param  This                  A pointer to the HidIo Instance
-  @param  ReportId              Specifies which report to return if the device supports multiple input reports.
-                                Set to zero if ReportId is not present.
+  @param  ReportId              Specifies which report to return. Set to zero if the report has no ID.
   @param  ReportType            Indicates the type of report type to retrieve. 1-Input, 3-Feature.
-  @param  ReportBufferSize      Indicates the size of the provided buffer to receive the report.
-  @param  ReportBuffer          Pointer to the buffer to receive the report.
+  @param  ReportBufferSize      Size in bytes of the buffer provided to receive report data.
+  @param  ReportBuffer          Pointer to the buffer to receive report data.
 
   @retval EFI_SUCCESS           Report successfully returned.
   @retval EFI_OUT_OF_RESOURCES  The provided buffer is not large enough to hold the report.
@@ -72,12 +75,15 @@ EFI_STATUS
 /**
   Sends a single report to the device.
 
+  The report buffer contains only report data, excluding the Report ID and
+  transport-specific framing. The provider adds any such framing required
+  by the transport.
+
   @param  This                  A pointer to the HidIo Instance
-  @param  ReportId              Specifies which report to send if the device supports multiple input reports.
-                                Set to zero if ReportId is not present.
-  @param  ReportType            Indicates the type of report type to retrieve. 2-Output, 3-Feature.
-  @param  ReportBufferSize      Indicates the size of the provided buffer holding the report to send.
-  @param  ReportBuffer          Pointer to the buffer holding the report to send.
+  @param  ReportId              Specifies which report to send. Set to zero if the report has no ID.
+  @param  ReportType            Indicates the type of report to send. 2-Output, 3-Feature.
+  @param  ReportBufferSize      Size in bytes of the report data to send.
+  @param  ReportBuffer          Pointer to the buffer holding the report data to send.
 
   @retval EFI_SUCCESS           Report successfully transmitted.
   @retval EFI_INVALID_PARAMETER Invalid input parameters.
@@ -96,8 +102,12 @@ EFI_STATUS
 /**
   Report received callback function.
 
-  @param  ReportBufferSize      Indicates the size of the provided buffer holding the received report.
-  @param  ReportBuffer          Pointer to the buffer holding the report.
+  The report buffer contains the report data, preceded by the one-byte Report
+  ID when the report is numbered. Unnumbered reports have no ID byte.
+  Transport-specific framing is not included.
+
+  @param  ReportBufferSize      Size in bytes of the received report, including the Report ID when present.
+  @param  ReportBuffer          Pointer to the buffer holding the received report.
   @param  Context               Context provided when the callback was registered.
 
   @retval None
