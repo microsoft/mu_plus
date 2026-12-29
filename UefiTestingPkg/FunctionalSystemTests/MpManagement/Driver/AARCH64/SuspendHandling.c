@@ -230,7 +230,6 @@ Done:
 
   @return EFI_SUCCESS           The routine always succeeds.
 **/
-STATIC
 EFI_STATUS
 RestoreBspStates (
   VOID
@@ -460,8 +459,6 @@ ApEntryPoint (
 
   if (ProcessorId != mBspIndex) {
     Status = SetupInterruptStatus (ProcessorId);
-  } else {
-    Status = RestoreBspStates ();
   }
 
   LongJump ((BASE_LIBRARY_JUMP_BUFFER *)(&(MyBuffer->JumpBuffer)), 1);
