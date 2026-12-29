@@ -59,6 +59,7 @@
   AdvLoggerPkg/AdvLoggerOsConnectorPrm/Library/AdvLoggerOsConnectorPrmConfigLib/GoogleTest/AdvLoggerPrmConfigLibGoogleTest.inf
   AdvLoggerPkg/AdvLoggerOsConnectorPrm/GoogleTest/AdvLoggerOsConnectorPrmGoogleTest.inf
   AdvLoggerPkg/Library/AdvancedLoggerLib/Dxe/GoogleTest/AdvancedLoggerDxeLibGoogleTest.inf
+  AdvLoggerPkg/Library/AdvLoggerMmAccessLib/GoogleTest/AdvLoggerMmAccessLibGoogleTest.inf
   AdvLoggerPkg/Library/AdvancedLoggerLib/MmCoreArm/GoogleTest/AdvancedLoggerMmCoreArmLibGoogleTest.inf {
     <PcdsFeatureFlag>
       gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerFixedInRAM|TRUE

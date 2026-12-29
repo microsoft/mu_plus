@@ -269,6 +269,8 @@ provided by the platform.
 
 If reading of the log fails, please verify that the `AdvLoggerAccessLib` instance in the platform is either the
 `AdvLoggerMmAccessLib` or the `AdvLoggerSmmAccessLib` and not the NULL instance provided by MdeModulePkg.
+These libraries also reject a log header that describes more than `PcdAdvancedLoggerPages` pages, so the
+SMM/MM driver must be built with the same `PcdAdvancedLoggerPages` value as the code that allocated the log.
 
 ### PRM Interface
 
