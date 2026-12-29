@@ -31,6 +31,20 @@ UINTN                            mBspIndex      = 0;
 volatile MP_MANAGEMENT_METADATA  *mCommonBuffer = NULL;
 
 /**
+  This routine will recover BSP specific registers and states after
+  a context losing resumption.
+
+  The main goal is to make the BSP to recover to the state prior to
+  deep sleep (only timer interrupts are enabled).
+
+  @return EFI_SUCCESS           The routine always succeeds.
+**/
+EFI_STATUS
+RestoreBspStates (
+  VOID
+  );
+
+/**
   Fetches the number of processors and which processor is the BSP.
 
   @param Mp             MP Services Protocol.
@@ -234,6 +248,7 @@ MpMgmtBspSuspend (
         }
       } else {
         // Got back from the C-states, do some more clean up for BSP.
+        RestoreBspStates ();
       }
 
       break;
