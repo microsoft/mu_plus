@@ -203,6 +203,10 @@ The following changes should be in the family .dsc where the processor specific 
 In this configuration, the MM code needs to initialize the common buffer that was allocated from
 the BL31 (secure partition loader) in order to provide log messages prior to UEFI starting.
 
+`PcdAdvancedLoggerBase` and `PcdAdvancedLoggerPages` must describe the entire shared allocation,
+including the log header. The MM logger skips in-memory logging if the shared header's log offsets
+or size are outside this allocation.
+
 ```inf
 [LibraryClasses.common]
   DebugLib|AdvLoggerPkg/Library/BaseDebugLibAdvancedLogger/BaseDebugLibAdvancedLogger.inf
@@ -265,6 +269,8 @@ provided by the platform.
 
 If reading of the log fails, please verify that the `AdvLoggerAccessLib` instance in the platform is either the
 `AdvLoggerMmAccessLib` or the `AdvLoggerSmmAccessLib` and not the NULL instance provided by MdeModulePkg.
+These libraries also reject a log header that describes more than `PcdAdvancedLoggerPages` pages, so the
+SMM/MM driver must be built with the same `PcdAdvancedLoggerPages` value as the code that allocated the log.
 
 ### PRM Interface
 

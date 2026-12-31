@@ -134,11 +134,12 @@ STATIC_ASSERT (sizeof (ADVANCED_LOGGER_INFO) % 8 == 0, "Logger Info Misaligned")
 #define PA_FROM_PTR(Address)  ((EFI_PHYSICAL_ADDRESS) (UINTN) (Address))
 #define PTR_FROM_PA(Address)  ((VOID *) (UINTN) (Address))
 
+// LOG_CURRENT_PA_FROM_ALI, TOTAL_LOG_SIZE_WITH_ALI, and LOG_MAX_ADDRESS use 64-bit math so untrusted header offsets cannot wrap.
 #define LOG_BUFFER_FROM_ALI(LoggerInfo)         ((UINT8 *)LoggerInfo + LoggerInfo->LogBufferOffset)
-#define LOG_CURRENT_FROM_ALI(LoggerInfo)        ((UINT8 *)LoggerInfo + LoggerInfo->LogCurrentOffset)
+#define LOG_CURRENT_PA_FROM_ALI(LoggerInfo)     (PA_FROM_PTR (LoggerInfo) + LoggerInfo->LogCurrentOffset)
 #define USED_LOG_SIZE(LoggerInfo)               (LoggerInfo->LogCurrentOffset < LoggerInfo->LogBufferOffset ? 0 : LoggerInfo->LogCurrentOffset - LoggerInfo->LogBufferOffset)
-#define TOTAL_LOG_SIZE_WITH_ALI(LoggerInfo)     (LoggerInfo->LogBufferOffset + LoggerInfo->LogBufferSize)
-#define LOG_MAX_ADDRESS(LoggerInfo)             (PA_FROM_PTR ((UINT8 *)LoggerInfo + TOTAL_LOG_SIZE_WITH_ALI (LoggerInfo)))
+#define TOTAL_LOG_SIZE_WITH_ALI(LoggerInfo)     ((UINT64)LoggerInfo->LogBufferOffset + LoggerInfo->LogBufferSize)
+#define LOG_MAX_ADDRESS(LoggerInfo)             (PA_FROM_PTR (LoggerInfo) + TOTAL_LOG_SIZE_WITH_ALI (LoggerInfo))
 #define EXPECTED_LOG_BUFFER_OFFSET(LoggerInfo)  (ALIGN_VALUE (sizeof (*LoggerInfo), 8))// 8 byte align the log buffer offset
 
 //

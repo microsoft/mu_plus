@@ -53,7 +53,11 @@ ValidateInfoBlock (
     return FALSE;
   }
 
-  if ((LoggerInfo->LogCurrentOffset > TOTAL_LOG_SIZE_WITH_ALI (LoggerInfo)) ||
+  if (TOTAL_LOG_SIZE_WITH_ALI (LoggerInfo) > EFI_PAGES_TO_SIZE ((UINT64)FixedPcdGet32 (PcdAdvancedLoggerPages))) {
+    return FALSE;
+  }
+
+  if ((LOG_CURRENT_PA_FROM_ALI (LoggerInfo) > LOG_MAX_ADDRESS (LoggerInfo)) ||
       (LoggerInfo->LogCurrentOffset < LoggerInfo->LogBufferOffset))
   {
     return FALSE;
@@ -72,23 +76,25 @@ AdvancedLoggerLibConstructor (
   ADVANCED_LOGGER_INFO  *LoggerInfo;
 
   // Initialize the fixed memory LogPtr structure to no address, with a signature.
-  UINTN  LogBufferSize;
+  UINT64  LogBufferSize;
 
-  LogBufferSize = EFI_PAGES_TO_SIZE (FixedPcdGet64 (PcdAdvancedLoggerPages));
+  LogBufferSize = EFI_PAGES_TO_SIZE ((UINT64)FixedPcdGet32 (PcdAdvancedLoggerPages));
 
   LoggerInfo = ALI_FROM_PA (FixedPcdGet64 (PcdAdvancedLoggerBase));
   //
-  // Buffer must be large enough to hold the header plus some payload.
+  // Buffer must be large enough to hold the header plus some payload, and its
+  // offsets must be representable in the header.
   //
-  if ((LoggerInfo != NULL) && (LogBufferSize > sizeof (ADVANCED_LOGGER_INFO))) {
+  if ((LoggerInfo != NULL) && (LogBufferSize > EXPECTED_LOG_BUFFER_OFFSET (LoggerInfo)) && (LogBufferSize <= MAX_UINT32)) {
     // Check if we need to initialize the buffer or if pre-UEFI did
     if (!ValidateInfoBlock (LoggerInfo)) {
       ZeroMem ((VOID *)LoggerInfo, sizeof (ADVANCED_LOGGER_INFO));
-      LoggerInfo->Signature        = ADVANCED_LOGGER_SIGNATURE;
       LoggerInfo->Version          = ADVANCED_LOGGER_INFO_VER;
-      LoggerInfo->LogBufferSize    = (UINT32)(LogBufferSize - sizeof (ADVANCED_LOGGER_INFO));
+      LoggerInfo->LogBufferSize    = (UINT32)(LogBufferSize - EXPECTED_LOG_BUFFER_OFFSET (LoggerInfo));
       LoggerInfo->LogBufferOffset  = EXPECTED_LOG_BUFFER_OFFSET (LoggerInfo);
       LoggerInfo->LogCurrentOffset = LoggerInfo->LogBufferOffset;
+      // The signature marks the header valid, so write it only after the other fields.
+      LoggerInfo->Signature = ADVANCED_LOGGER_SIGNATURE;
     }
 
     // Update these to have the UEFI settings

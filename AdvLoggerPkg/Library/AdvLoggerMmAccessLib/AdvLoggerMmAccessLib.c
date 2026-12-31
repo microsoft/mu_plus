@@ -61,7 +61,16 @@ ValidateInfoBlock (
     return FALSE;
   }
 
-  if ((PA_FROM_PTR (LOG_CURRENT_FROM_ALI (mLoggerInfo)) > mMaxAddress) ||
+  if (TOTAL_LOG_SIZE_WITH_ALI (mLoggerInfo) > EFI_PAGES_TO_SIZE ((UINT64)FixedPcdGet32 (PcdAdvancedLoggerPages))) {
+    return FALSE;
+  }
+
+  // mMaxAddress is cached at init and bounds reads, so it must still match the header.
+  if (LOG_MAX_ADDRESS (mLoggerInfo) != mMaxAddress) {
+    return FALSE;
+  }
+
+  if ((LOG_CURRENT_PA_FROM_ALI (mLoggerInfo) > mMaxAddress) ||
       (mLoggerInfo->LogCurrentOffset < mLoggerInfo->LogBufferOffset))
   {
     return FALSE;
@@ -191,7 +200,7 @@ AdvLoggerAccessGetVariable (
   EFI_STATUS  Status;
   UINTN       BlockNumber;
   UINT8       *LogBufferStart;
-  UINT8       *LogBufferEnd;
+  UINT64      Offset;
   UINTN       LogBufferSize;
 
   if ((!ValidateInfoBlock ()) || (mLoggerTransferSize == 0)) {
@@ -220,15 +229,18 @@ AdvLoggerAccessGetVariable (
     return EFI_INVALID_PARAMETER;
   }
 
-  LogBufferStart  = (UINT8 *)mLoggerInfo;
-  LogBufferEnd    = (UINT8 *)PTR_FROM_PA (mMaxAddress);
-  LogBufferStart += (BlockNumber * mLoggerTransferSize);
-
-  if (LogBufferStart >= LogBufferEnd) {
+  //
+  // BlockNumber is caller controlled. Bound the offset before forming a pointer
+  // so neither the multiply nor the pointer add can wrap below the buffer.
+  //
+  if (EFI_ERROR (SafeUint64Mult ((UINT64)BlockNumber, (UINT64)mLoggerTransferSize, &Offset)) ||
+      (Offset >= mMaxAddress - PA_FROM_PTR (mLoggerInfo)))
+  {
     return EFI_NOT_FOUND;
   }
 
-  LogBufferSize = MIN (((UINTN)(LogBufferEnd - LogBufferStart)), mLoggerTransferSize);
+  LogBufferStart = (UINT8 *)mLoggerInfo + (UINTN)Offset;
+  LogBufferSize  = (UINTN)MIN (mMaxAddress - PA_FROM_PTR (LogBufferStart), (UINT64)mLoggerTransferSize);
   if (Attributes != NULL) {
     *Attributes = EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS;
   }

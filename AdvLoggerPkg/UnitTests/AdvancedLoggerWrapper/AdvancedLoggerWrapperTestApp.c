@@ -100,7 +100,7 @@ ValidateInfoBlock (
     return FALSE;
   }
 
-  if ((PA_FROM_PTR (LOG_CURRENT_FROM_ALI (mLoggerInfo)) > mMaxAddress) ||
+  if ((LOG_CURRENT_PA_FROM_ALI (mLoggerInfo) > mMaxAddress) ||
       (mLoggerInfo->LogCurrentOffset < mLoggerInfo->LogBufferOffset))
   {
     return FALSE;
@@ -224,7 +224,7 @@ TestCursorWrapping (
   UT_ASSERT_TRUE (mLoggerInfo != NULL);
 
   // First fill in the buffer
-  while (PA_FROM_PTR (LOG_CURRENT_FROM_ALI (mLoggerInfo) + MESSAGE_ENTRY_SIZE_V2 (sizeof (ADVANCED_LOGGER_MESSAGE_ENTRY_V2), sizeof (ADV_TIME_TEST_STR))) < mMaxAddress) {
+  while (LOG_CURRENT_PA_FROM_ALI (mLoggerInfo) + MESSAGE_ENTRY_SIZE_V2 (sizeof (ADVANCED_LOGGER_MESSAGE_ENTRY_V2), sizeof (ADV_TIME_TEST_STR)) < mMaxAddress) {
     AdvancedLoggerWrite (DEBUG_ERROR, ADV_TIME_TEST_STR, sizeof (ADV_TIME_TEST_STR));
   }
 
@@ -314,7 +314,7 @@ TestCursorWrappingMP (
   UT_ASSERT_NOT_NULL ((VOID *)mLoggerInfo);
 
   // First fill in the buffer
-  while (PA_FROM_PTR (LOG_CURRENT_FROM_ALI (mLoggerInfo) + MESSAGE_ENTRY_SIZE_V2 (sizeof (ADVANCED_LOGGER_MESSAGE_ENTRY_V2), sizeof (ADV_TIME_TEST_STR))) < mMaxAddress) {
+  while (LOG_CURRENT_PA_FROM_ALI (mLoggerInfo) + MESSAGE_ENTRY_SIZE_V2 (sizeof (ADVANCED_LOGGER_MESSAGE_ENTRY_V2), sizeof (ADV_TIME_TEST_STR)) < mMaxAddress) {
     AdvancedLoggerWrite (DEBUG_ERROR, ADV_TIME_TEST_STR, sizeof (ADV_TIME_TEST_STR));
   }
 

@@ -45,6 +45,9 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdMaxVariableSize
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerBase
 
+[FixedPcd]
+  gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerPages        ## CONSUMES
+
 [FeaturePcd]
   gAdvLoggerPkgTokenSpaceGuid.PcdAdvancedLoggerFixedInRAM
 

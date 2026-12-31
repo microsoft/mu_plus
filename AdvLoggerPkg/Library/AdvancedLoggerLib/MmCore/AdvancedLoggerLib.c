@@ -58,7 +58,7 @@ ValidateInfoBlock (
     return FALSE;
   }
 
-  if ((PA_FROM_PTR (LOG_CURRENT_FROM_ALI (mLoggerInfo)) > mMaxAddress) ||
+  if ((LOG_CURRENT_PA_FROM_ALI (mLoggerInfo) > mMaxAddress) ||
       (mLoggerInfo->LogCurrentOffset < mLoggerInfo->LogBufferOffset))
   {
     return FALSE;
