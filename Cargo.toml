@@ -13,7 +13,7 @@ members = [
 # Add packages that generate libraries here
 [workspace.dependencies]
 HidIo = { path = "HidPkg/Crates/HidIo" }
-hidparser = { version = "1" }
+hidparser = { version = "2" }
 HiiKeyboardLayout = { path = "HidPkg/Crates/HiiKeyboardLayout" }
 memoffset = "0.9.0"
 mockall = { version = "0.15.0" }
